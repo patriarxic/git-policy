@@ -1,0 +1,14 @@
+#!/bin/sh
+# git-policy hook dispatcher - runs EVERY executable in ../checks/*.sh
+# Installed as the global commit-msg hook via:
+#   git config --global core.hooksPath ~/.git-policy/hooks
+# Adding a new check = dropping one script into checks/. Nothing else changes.
+
+dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+
+for check in "$dir"/checks/*.sh; do
+  [ -f "$check" ] || continue
+  sh "$check" "$1" || exit 1
+done
+
+exit 0

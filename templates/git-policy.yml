@@ -1,0 +1,5 @@
+name: git-policy
+on: [push, pull_request]
+jobs:
+  git-policy:
+    uses: patriarxic/git-policy/.github/workflows/git-policy.yml@main

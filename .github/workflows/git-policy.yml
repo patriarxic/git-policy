@@ -1,0 +1,37 @@
+name: git-policy
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  commit-message:
+    name: commit-message
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Work out commit range
+        id: range
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          ZEROS=0000000000000000000000000000000000000000
+          if [ "$EVENT" = "pull_request" ]; then
+            git fetch --no-tags origin "refs/heads/$BASE:refs/remotes/origin/$BASE"
+            echo "range=origin/$BASE..HEAD" >> "$GITHUB_OUTPUT"
+          elif [ -z "$BEFORE" ] || [ "$BEFORE" = "$ZEROS" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            # brand-new branch or force-push: check only the tip
+            echo "range=HEAD" >> "$GITHUB_OUTPUT"
+            echo "max=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "range=$BEFORE..$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: commit-message
+        run: sh ./ci/check-commits.sh "${{ steps.range.outputs.range }}" "${{ steps.range.outputs.max }}"
