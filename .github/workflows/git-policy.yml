@@ -10,12 +10,21 @@ jobs:
     name: commit-message
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out the calling repository
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
+          path: repo
+
+      - name: Check out git-policy (the checks live here)
+        uses: actions/checkout@v5
+        with:
+          repository: patriarxic/git-policy
+          path: policy
 
       - name: Work out commit range
         id: range
+        working-directory: repo
         env:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.base_ref }}
@@ -34,4 +43,5 @@ jobs:
           fi
 
       - name: commit-message
-        run: sh ./ci/check-commits.sh "${{ steps.range.outputs.range }}" "${{ steps.range.outputs.max }}"
+        working-directory: repo
+        run: sh ../policy/ci/check-commits.sh "${{ steps.range.outputs.range }}" "${{ steps.range.outputs.max }}"
