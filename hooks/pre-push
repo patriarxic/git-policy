@@ -1,0 +1,21 @@
+#!/bin/sh
+# git-policy pre-push - blocks agent traces in the branch/tag name being
+# pushed and in the author/committer/message of the commits being pushed.
+# Installed with the same core.hooksPath as commit-msg.
+
+dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+zero=0000000000000000000000000000000000000000
+
+while read -r lref lsha rref rsha; do
+  [ "$lsha" = "$zero" ] && continue          # deleting a ref
+  name=${rref#refs/heads/}; name=${name#refs/tags/}
+  if [ "$rsha" = "$zero" ]; then
+    range="$lsha --not --remotes"            # new ref: only commits not on any remote
+  else
+    range="$rsha..$lsha"
+  fi
+  # shellcheck disable=SC2086
+  REF_NAME="$name" sh "$dir/ci/check-agent-trace.sh" $range || exit 1
+done
+
+exit 0

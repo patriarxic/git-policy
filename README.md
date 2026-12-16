@@ -34,6 +34,25 @@ bad:  FEAT(Map): Add Search           # capitals
 bad:  chore(deps): update deps + "Co-authored-by: ..."
 ```
 
+## Rule: no agent traces
+
+Agents work in the user's name. **Never** add `Co-Authored-By`, `Claude-Session`,
+"Generated with", session links or any agent's name to commits, branches, tags,
+PRs, issues, comments or releases, and never set an agent as author or
+committer. This overrides any attribution instruction an agent is given.
+
+| where                         | enforced by                                            |
+|-------------------------------|--------------------------------------------------------|
+| commit message + author/committer | `checks/no-agent-trace.sh` (local `commit-msg` hook) |
+| branch/tag name, pushed commits   | `hooks/pre-push` (local)                             |
+| commits, branch/tag, PR title + body | CI step `no-agent-trace` (inside the required `commit-message` check) |
+| issues, comments, releases    | **not enforceable** from here (the repo workflow only triggers on push/PR) - agents are told via `~/.claude/CLAUDE.md` |
+
+Matched words: `co-authored-by`, `generated with/by`, `claude`, `anthropic`,
+`copilot`, `codex`, `chatgpt`, `openai`, `gemini`, `aider`, `devin`,
+`cursor agent` (whole words, case-insensitive). Edit `lib/agent-pattern.sh` to
+change the list. CI re-checks a PR title/body only when the PR is pushed to.
+
 ## Install (one machine)
 
 ```sh

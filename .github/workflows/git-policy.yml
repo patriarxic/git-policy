@@ -45,3 +45,14 @@ jobs:
       - name: commit-message
         working-directory: repo
         run: sh ../policy/ci/check-commits.sh "${{ steps.range.outputs.range }}" "${{ steps.range.outputs.max }}"
+
+      # Same required check ("commit-message"), so no ruleset change is needed.
+      - name: no-agent-trace
+        working-directory: repo
+        env:
+          REF_NAME: ${{ github.head_ref || github.ref_name }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          RANGE: ${{ steps.range.outputs.range }}
+          MAX: ${{ steps.range.outputs.max }}
+        run: sh ../policy/ci/check-agent-trace.sh $RANGE
